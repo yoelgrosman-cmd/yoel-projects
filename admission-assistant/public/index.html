@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עוזר קבלה</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>עוזר קבלה</h1>
+  <span id="mode" class="pill">בודק…</span>
+</header>
+
+<div class="banner warn" role="note">
+  <b>אב-טיפוס – נתונים פיקטיביים בלבד.</b>
+  זיהוי הדיבור של הדפדפן (Chrome) שולח אודיו לשרתי גוגל, ולכן אסור להשתמש בו עם מטופלים אמיתיים. בגרסה למחלקה התמלול ירוץ מקומית.
+</div>
+
+<main>
+  <section class="card" id="step1">
+    <div class="step-head"><span class="num">1</span><h2>הכתבה</h2>
+      <button id="sampleBtn" class="ghost" type="button">טען מקרה לדוגמה</button>
+    </div>
+    <div class="row">
+      <button id="micBtn" type="button" class="mic" aria-pressed="false">🎙️ התחל הכתבה</button>
+      <span id="micStatus" class="muted" aria-live="polite"></span>
+    </div>
+    <label for="dictation" class="sr">תמלול ההכתבה</label>
+    <textarea id="dictation" rows="9" placeholder="דבר או הקלד כאן: אנמנזה, רקע, תרופות, בדיקה גופנית…"></textarea>
+
+    <h3>דוחות ממערכות בית החולים <span class="muted">(הדבקת טקסט)</span></h3>
+    <div id="reports"></div>
+    <button id="addReport" class="ghost" type="button">+ הוסף דוח</button>
+    <p class="muted small">עדיף להעתיק טקסט מהמערכת מאשר לצלם מסך. העתק רק את גוף הדוח, בלי כותרת עם פרטי המטופל.</p>
+  </section>
+
+  <section class="card" id="step2">
+    <div class="step-head"><span class="num">2</span><h2>מה יוצא מהמחשב</h2></div>
+    <label for="blocklist">מילים להסתרה (שם המטופל, קרוב משפחה…) – נשמר בזיכרון בלבד</label>
+    <input id="blocklist" type="text" placeholder="לדוגמה: ישראלי, שרה — מופרד בפסיקים" autocomplete="off">
+    <div id="scrubSummary" class="muted small"></div>
+    <div id="preview" class="preview" aria-label="הטקסט כפי שיישלח"></div>
+    <button id="fillBtn" class="primary" type="button">מלא את הטופס</button>
+    <div id="fillStatus" class="muted" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="step3" hidden>
+    <div class="step-head"><span class="num">3</span><h2>הקבלה</h2>
+      <div class="actions">
+        <button id="copyBtn" class="ghost" type="button">העתק</button>
+        <button id="dlBtn" class="ghost" type="button">הורד TXT</button>
+      </div>
+    </div>
+    <div id="alerts"></div>
+    <div id="form"></div>
+    <p class="muted small">טיוטה בלבד. הרופא אחראי על בדיקה ואישור של כל פרט. ערכים המסומנים ⚠ נקראו מדוח או אינם בטוחים – יש לוודא מול המקור.</p>
+  </section>
+</main>
+
+<script src="template.js"></script>
+<script src="scrub.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
