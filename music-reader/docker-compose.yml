@@ -1,0 +1,10 @@
+services:
+  music-reader:
+    build: .
+    ports: ["3000:3000"]
+    volumes: ["./data:/data"]
+    environment:
+      # קוד גישה משותף למקהלה. השאירו ריק אם אין צורך.
+      ACCESS_CODE: ""
+      MAX_UPLOAD_MB: "40"
+    restart: unless-stopped
