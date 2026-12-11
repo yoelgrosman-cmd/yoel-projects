@@ -1,21 +1,84 @@
 {
   "name": "music-reader",
   "version": "1.0.0",
-  "description": "לומדים תווים – צילום דף תווים, זיהוי, והשמעה לפי קולות",
+  "description": "לומדים תווים – צילום/סריקה, זיהוי והשמעה לפי קולות",
   "type": "module",
   "private": true,
   "scripts": {
     "start": "node server/index.js",
     "icons": "node scripts/make-icons.js",
     "sample": "node scripts/make-sample.js",
-    "test": "node scripts/test.js"
+    "test": "node scripts/test.js",
+    "desktop": "electron .",
+    "dist": "electron-builder --publish never",
+    "dist:dir": "electron-builder --dir --publish never"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "adm-zip": "^0.5.16",
     "express": "^4.21.2",
     "multer": "^1.4.5-lts.1",
     "pdf-lib": "^1.17.1",
     "sharp": "^0.33.5"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "main": "desktop/main.cjs",
+  "author": "Yoel",
+  "build": {
+    "appId": "il.music-reader.app",
+    "productName": "לומדים תווים",
+    "executableName": "music-reader",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**",
+      "server/**",
+      "public/**",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/sharp/**",
+      "**/node_modules/@img/**"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "public/icons/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "icon": "public/icons/icon-512.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "zip"
+      ],
+      "category": "Education",
+      "icon": "public/icons/icon-512.png",
+      "maintainer": "music-reader"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yoelgrosman-cmd/yoel-projects.git"
   }
 }
