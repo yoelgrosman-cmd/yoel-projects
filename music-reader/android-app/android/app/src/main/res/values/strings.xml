@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">לומדים תווים</string>
+    <string name="title_activity_main">לומדים תווים</string>
+    <string name="package_name">il.musicreader.app</string>
+    <string name="custom_url_scheme">il.musicreader.app</string>
+</resources>

@@ -3,6 +3,8 @@
 const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
+const os = require('node:os');
+const crypto = require('node:crypto');
 
 const userData = app.getPath('userData');
 const settingsFile = path.join(userData, 'settings.json');
@@ -23,6 +25,8 @@ function findAudiveris(saved) {
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 let win = null, serverInfo = null;
+const SHARE_PORT = 38600;
+const lanAddresses = () => Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
 
 async function startServer() {
   const settings = readSettings();
@@ -30,8 +34,15 @@ async function startServer() {
   process.env.DATA_DIR = path.join(userData, 'library');
   process.env.PORT = '0';
   if (omr) process.env.AUDIVERIS_CMD = omr;
+  // שיתוף עם הטלפון (אופציונלי): מאזין לכל הרשת, עם קוד גישה. אחרת: רק המחשב הזה.
+  if (settings.share) {
+    if (!settings.code) { settings.code = String(crypto.randomInt(100000, 999999)); writeSettings(settings); }
+    process.env.ACCESS_CODE = settings.code;
+  }
   const mod = await import(require('node:url').pathToFileURL(path.join(__dirname, '..', 'server', 'index.js')).href);
-  serverInfo = await mod.start(0);
+  const host = settings.share ? '0.0.0.0' : '127.0.0.1';
+  try { serverInfo = await mod.start(settings.share ? SHARE_PORT : 0, host); }
+  catch (e) { if (settings.share && e.code === 'EADDRINUSE') serverInfo = await mod.start(0, host); else throw e; }
   return { port: serverInfo.srv.address().port, omr };
 }
 
@@ -47,6 +58,12 @@ async function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(`http://127.0.0.1:${port}`)) { e.preventDefault(); shell.openExternal(url); } });
   // מצלמה/מיקרופון לא נחוצים; הרשאות שמע נדרשות רק להשמעה
   win.webContents.session.setPermissionRequestHandler((wc, perm, cb) => cb(false));
+  const st = readSettings();
+  if (st.share && st.code) {                       // החלון עצמו נכנס אוטומטית עם הקוד
+    win.webContents.session.webRequest.onBeforeSendHeaders({ urls: [`http://127.0.0.1:${port}/*`] }, (d, cb) => {
+      d.requestHeaders['x-access-code'] = st.code; cb({ requestHeaders: d.requestHeaders });
+    });
+  }
   await win.loadURL(`http://127.0.0.1:${port}/`);
   if (process.env.MR_SMOKE) {                       // בדיקת עשן: צילום מסך ויציאה
     await new Promise(r => setTimeout(r, 1500));
@@ -70,6 +87,20 @@ function buildMenu() {
         if (r.canceled || !r.filePaths[0]) return;
         writeSettings({ ...readSettings(), audiveris: r.filePaths[0] });
         app.relaunch(); app.exit(0);
+      } },
+      { label: 'שיתוף עם הטלפון…', click: async () => {
+        const st = readSettings();
+        if (!st.share) {
+          const r = await dialog.showMessageBox(win, { type: 'question', buttons: ['הפעלה', 'ביטול'], defaultId: 0, cancelId: 1, title: 'שיתוף עם הטלפון',
+            message: 'לאפשר לטלפון באותה רשת Wi-Fi להתחבר לספרייה?',
+            detail: 'האפליקציה תקשיב ברשת הביתית ותדרוש קוד גישה. ייתכן ש-Windows ישאל על חומת האש: אשרו גישה ברשת פרטית.' });
+          if (r.response !== 0) return;
+          writeSettings({ ...st, share: true }); app.relaunch(); app.exit(0); return;
+        }
+        const addrs = lanAddresses().map(a => `http://${a}:${serverInfo.srv.address().port}`).join('\n') || '(לא נמצאה כתובת רשת)';
+        const r = await dialog.showMessageBox(win, { type: 'info', buttons: ['סגירה', 'כיבוי שיתוף'], defaultId: 0, cancelId: 0, title: 'שיתוף עם הטלפון',
+          message: 'באפליקציית הטלפון, הכניסו את הכתובת:', detail: `${addrs}\n\nקוד גישה: ${st.code}\n(הטלפון יבקש אותו פעם אחת)` });
+        if (r.response === 1) { writeSettings({ ...st, share: false }); app.relaunch(); app.exit(0); }
       } },
       { label: 'פתיחת תיקיית הספרייה', click: () => shell.openPath(path.join(userData, 'library')) },
       { type: 'separator' },

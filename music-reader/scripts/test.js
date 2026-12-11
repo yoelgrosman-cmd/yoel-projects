@@ -92,6 +92,21 @@ try {
   assert.equal((await fetch(`${base}/api/pieces/${list[0].id}`)).status, 404); ok('מחיקה');
   assert.equal((await fetch(`${base}/api/pieces/..%2f..%2fetc`)).status, 404); ok('הגנה מפני path traversal');
   assert.equal((await fetch(`${base}/api/pieces/not-a-real-id-xx/pages/0`)).status, 404);
+  // 7. CORS לאפליקציית האנדרואיד + קוד גישה
+  const pre = await fetch(base + '/api/pieces', { method: 'OPTIONS', headers: { origin: 'http://localhost', 'access-control-request-method': 'POST' } });
+  assert.equal(pre.status, 204); assert.equal(pre.headers.get('access-control-allow-origin'), 'http://localhost');
+  const evil = await fetch(base + '/api/config', { headers: { origin: 'http://evil.example' } });
+  assert.equal(evil.headers.get('access-control-allow-origin'), null); ok('CORS רק למקור של האפליקציה');
+  const PORT2 = PORT + 100;
+  const srv2 = spawn('node', ['server/index.js'], { cwd: root, env: { ...process.env, PORT: PORT2, DATA_DIR: path.join(tmp, 'data2'), ACCESS_CODE: '4321', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise(r => srv2.stdout.on('data', d => String(d).includes('רץ על') && r()));
+  try {
+    const b2 = `http://127.0.0.1:${PORT2}`;
+    assert.equal((await fetch(b2 + '/api/pieces')).status, 401);
+    assert.equal((await fetch(b2 + '/api/pieces', { headers: { 'x-access-code': 'wrong' } })).status, 401);
+    assert.equal((await fetch(b2 + '/api/pieces', { headers: { 'x-access-code': '4321' } })).status, 200);
+    assert.equal((await (await fetch(b2 + '/api/config')).json()).needsCode, true); ok('קוד גישה');
+  } finally { srv2.kill(); }
   console.log(`\nכל ${pass} הבדיקות עברו`);
 } catch (e) {
   console.error('✗ נכשל:', e); process.exitCode = 1;

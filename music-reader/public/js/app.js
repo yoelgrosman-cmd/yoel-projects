@@ -31,7 +31,7 @@ $('#btnInstall').onclick = async () => {
   deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; $('#btnInstall').hidden = true;
 };
 window.addEventListener('appinstalled', () => { $('#btnInstall').hidden = true; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !api.isNative()) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 // ---------------- ניתוב ----------------
 async function route() {
@@ -40,12 +40,18 @@ async function route() {
   try {
     if (h === '/') await viewLibrary();
     else if (h === '/add') await viewAdd();
+    else if (h === '/server') await viewServer();
     else if (h === '/sample') await viewPlayer({ sample: true });
     else if (h.startsWith('/p/')) await viewPlayer({ id: h.slice(3) });
     else location.hash = '#/';
   } catch (e) {
     if (e.status === 401) return askCode(route);
-    view.innerHTML = `<div class="page"><div class="card">שגיאה: ${esc(e.message)}</div><button onclick="location.hash='#/'">חזרה לספרייה</button></div>`;
+    const offline = /fetch|network|load failed/i.test(e.message);
+    view.innerHTML = `<div class="page"><div class="card"><b>${offline ? 'אין חיבור לשרת' : 'שגיאה'}</b><p class="muted">${esc(offline ? 'בדקו שהשרת פועל ושאתם באותה רשת (או שהכתובת נכונה).' : e.message)}</p>
+      <div class="row"><button class="primary" id="eRetry">נסו שוב</button>${api.isNative() || api.getServer() ? '<button id="eSrv">הגדרות שרת</button>' : ''}<button id="eSample">נסו דוגמה</button></div></div></div>`;
+    $('#eRetry').onclick = () => route();
+    if ($('#eSrv')) $('#eSrv').onclick = () => (location.hash = '#/server');
+    $('#eSample').onclick = () => (location.hash = '#/sample');
   }
 }
 window.addEventListener('hashchange', route);
@@ -59,7 +65,9 @@ function askCode(then) {
 
 // ---------------- ספרייה ----------------
 async function viewLibrary() {
-  setTop({ title: '🎼 לומדים תווים' });
+  if (api.isNative() && !api.getServer()) { location.hash = '#/server'; return; }
+  setTop({ title: '🎼 לומדים תווים', menu: api.isNative() || !!api.getServer() });
+  $('#btnMenu').onclick = () => (location.hash = '#/server');
   view.innerHTML = `<div class="page" id="lib"><div class="spin"></div></div>
     <button class="primary fab" id="fabAdd">＋ הוספת קטע</button>`;
   $('#fabAdd').onclick = () => (location.hash = '#/add');
@@ -93,6 +101,35 @@ function badge(p) {
   if (p.status === 'ready') return '<span class="badge b-ready">מוכן</span>';
   if (p.status === 'error') return '<span class="badge b-err">שגיאה</span>';
   return `<span class="badge b-proc">${esc(p.stage || 'בעיבוד')}</span>`;
+}
+
+// ---------------- הגדרות שרת (אפליקציית אנדרואיד) ----------------
+async function viewServer() {
+  setTop({ title: 'חיבור לשרת', back: api.getServer() ? '#/' : '#/sample' });
+  view.innerHTML = `<div class="page">
+    <div class="card">
+      <p>האפליקציה בטלפון מתחברת לשרת שמחזיק את הספרייה ומזהה תווים: אפליקציית המחשב (אפשרות "שיתוף עם הטלפון") או שרת באינטרנט.</p>
+      <label class="muted">כתובת השרת</label>
+      <input type="text" id="srv" dir="ltr" placeholder="http://192.168.1.20:38600" value="${esc(api.getServer())}" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="muted" id="srvMsg"></p>
+      <div class="row"><button class="primary grow" id="srvGo">בדיקה וחיבור</button>
+        <button id="srvSample">נסו דוגמה בלי שרת</button></div>
+    </div></div>`;
+  $('#srvSample').onclick = () => (location.hash = '#/sample');
+  $('#srvGo').onclick = async () => {
+    let u = $('#srv').value.trim();
+    if (!u) return toast('הכניסו כתובת');
+    if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+    const prev = api.getServer();
+    api.setServer(u); $('#srvMsg').textContent = 'בודק…';
+    try {
+      const c = await Promise.race([api.config(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 8000))]);
+      if (!c || c.version == null) throw new Error('bad');
+      toast('מחובר ✓'); location.hash = '#/';
+    } catch {
+      api.setServer(prev); $('#srvMsg').textContent = 'לא הצלחתי להתחבר. בדקו שהכתובת נכונה, שהשרת פועל ושהטלפון באותה רשת.';
+    }
+  };
 }
 
 // ---------------- הוספה ----------------

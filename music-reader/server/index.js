@@ -21,6 +21,20 @@ const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 
+// CORS: רק לאפליקציית האנדרואיד (מקור localhost של Capacitor). דפדפן וממשק רגיל באותו מקור לא צריכים.
+const NATIVE_ORIGIN = /^(https?|capacitor|ionic):\/\/localhost(:\d+)?$/;
+app.use((req, res, next) => {
+  const o = req.get('origin');
+  if (o && NATIVE_ORIGIN.test(o)) {
+    res.setHeader('Access-Control-Allow-Origin', o);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Headers', 'content-type, x-access-code');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  }
+  next();
+});
+
 // ---- אימות (אם הוגדר ACCESS_CODE) ----
 function auth(req, res, next) {
   if (!ACCESS_CODE) return next();
@@ -101,13 +115,14 @@ app.use((err, req, res, next) => {
   res.status(err.status || 400).json({ error: msg });
 });
 
-export function start(port = PORT) {
-  return new Promise(resolve => {
-    const srv = app.listen(port, () => {
+export function start(port = PORT, host = process.env.HOST || undefined) {
+  return new Promise((resolve, reject) => {
+    const srv = app.listen(port, host, () => {
       console.log(`לומדים תווים רץ על http://localhost:${srv.address().port}  (נתונים: ${DATA_DIR})`);
       queue.resumePending();
       resolve({ srv, store, queue });
     });
+    srv.on('error', reject);
   });
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) start();

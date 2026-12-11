@@ -1,0 +1,8 @@
+{
+  "appId": "il.musicreader.app",
+  "appName": "לומדים תווים",
+  "webDir": "www",
+  "backgroundColor": "#14161c",
+  "server": { "androidScheme": "http", "cleartext": true },
+  "android": { "allowMixedContent": true }
+}
