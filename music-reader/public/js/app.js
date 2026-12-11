@@ -116,8 +116,9 @@ async function viewAdd() {
       <p class="muted" id="hint">אפשר להוסיף כמה עמודים. הסדר שמוצג הוא סדר הקריאה.</p>
     </div>
     <div class="card muted">
-      <b>לצילום טוב:</b> אור אחיד בלי צל, הדף ישר ומלא את המסגרת, הטלפון מקביל לדף, וכל החמשות והמפתחות נראים.
-      קובץ PDF או MusicXML נותנים את התוצאה המדויקת ביותר.
+      <b>הכי מדויק: סריקה.</b> סרקו את הדף ל-PDF ברזולוציה 300 DPI (אפליקציית סריקה בטלפון כמו "סריקה" ב-Google Drive או ב-Notes של אייפון, או סורק רגיל) והעלו את ה-PDF.
+      <br><b>אם מצלמים:</b> אור אחיד בלי צל, הדף ישר ומלא את המסגרת, ורזולוציה מלאה.
+      קובץ MusicXML נותן תוצאה מושלמת.
     </div>
     ${cfg.omr ? '' : '<div class="banner err" style="border-radius:10px;margin-bottom:12px">זיהוי תווים מתמונה לא מותקן בשרת הזה. אפשר להעלות קובץ MusicXML (‎.xml / .musicxml / .mxl).</div>'}
     <div id="prog" hidden><div class="progress"><div></div></div><p class="muted" id="progTxt">מעלה…</p></div>
