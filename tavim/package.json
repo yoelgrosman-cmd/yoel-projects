@@ -1,0 +1,22 @@
+{
+  "name": "tavim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "תווים – תרגול מקהלה: צילום/סריקה של דף תווים, פענוח, והשמעה לפי קולות",
+  "scripts": {
+    "dev": "node dev-server.js",
+    "vendor": "node scripts/copy-vendor.js",
+    "icons": "node scripts/make-icons.js",
+    "test": "node scripts/test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.2",
+    "jsdom": "^31.3.0",
+    "pdfjs-dist": "^4.10.38",
+    "sharp": "^0.33.5"
+  }
+}
