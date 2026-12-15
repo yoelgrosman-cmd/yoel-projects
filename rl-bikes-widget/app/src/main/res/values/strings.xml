@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">RL Bikes</string>
+    <string name="widget_desc">קיצורי דרך לאתר RL Bikes</string>
+    <string name="tagline">ייבוא ושיווק אופניים וציוד רכיבה</string>
+    <string name="bikes">אופניים</string>
+    <string name="accessories">אביזרים</string>
+    <string name="parts">חלפים</string>
+</resources>
