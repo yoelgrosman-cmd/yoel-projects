@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>דוגמת ווידג'ט שער דולר לאייפון</title>
+<meta name="claude:search" content="הדמיה של ווידג'ט למסך הבית של אייפון שמציג את שער הדולר מול השקל, בשני גדלים: קטן ובינוני. כולל גרף שבועי ושעת עדכון. הנתונים בדף הם דוגמה בלבד. אפשר לקרוא לזה מוקאפ או תצוגה מקדימה של ווידג'ט שערי מטבע.">
+<style>
+  /* Layout idea: a phone wallpaper stage with two widget sizes, plain notes beneath. */
+  :root {
+    --page: #eef1f5; --ink: #141a24; --mute: #5b6677; --card: #ffffff; --line: #d9dfe8;
+    --wall1: #13294b; --wall2: #3b2a6b; --w-bg: rgba(20, 24, 36, .82); --w-ink: #f4f7fb; --w-soft: #a9b4c7;
+    --up: #4fd18b; --down: #ff7a7a; --accent: #6aa9ff;
+    --font: system-ui, -apple-system, "Segoe UI", "Heebo", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #0f131a; --ink: #eaf0f8; --mute: #9aa6b8; --card: #171d27; --line: #2a3342; } }
+  :root[data-theme="dark"] { --page: #0f131a; --ink: #eaf0f8; --mute: #9aa6b8; --card: #171d27; --line: #2a3342; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 var(--font); padding: 24px 16px 40px; }
+  main { max-width: 760px; margin: 0 auto; display: grid; gap: 24px; }
+  h1 { font-size: 24px; margin: 0 0 4px; text-wrap: balance; }
+  p { margin: 0; color: var(--mute); }
+  .stage { border-radius: 28px; padding: 28px 20px; background: radial-gradient(120% 90% at 20% 0%, var(--wall2), var(--wall1)); display: grid; gap: 22px; justify-items: center; direction: ltr; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .cap { color: #c9d3e6; font-size: 13px; text-align: center; margin-top: 8px; direction: rtl; }
+  .w { background: var(--w-bg); color: var(--w-ink); border-radius: 24px; padding: 14px 16px; backdrop-filter: blur(14px); box-shadow: 0 8px 24px rgba(0,0,0,.28); font-variant-numeric: tabular-nums; }
+  .small { width: 158px; height: 158px; display: flex; flex-direction: column; }
+  .medium { width: 338px; height: 158px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--w-soft); font-weight: 600; }
+  .flag { font-size: 11px; background: rgba(255,255,255,.12); border-radius: 8px; padding: 1px 6px; }
+  .big { font-size: 36px; font-weight: 700; line-height: 1.1; margin-top: 8px; letter-spacing: -.5px; }
+  .chg { font-size: 13px; font-weight: 600; margin-top: 4px; color: var(--up); }
+  .foot { margin-top: auto; font-size: 11px; color: var(--w-soft); }
+  svg { display: block; width: 100%; }
+  .chart { display: flex; flex-direction: column; justify-content: space-between; }
+  .days { display: flex; justify-content: space-between; font-size: 10px; color: var(--w-soft); }
+  .hl { display: flex; justify-content: space-between; font-size: 11px; color: var(--w-soft); }
+  .notes { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: grid; gap: 8px; }
+  .notes h2 { font-size: 16px; margin: 0; }
+  .notes ul { margin: 0; padding-inline-start: 20px; color: var(--mute); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; color: #7a4b00; background: #ffe2a8; border-radius: 8px; padding: 1px 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ווידג'ט שער דולר לאייפון</h1>
+    <p>כך זה יכול להיראות במסך הבית. <span class="badge">כל המספרים כאן הם דוגמה בלבד</span></p>
+  </header>
+
+  <section class="stage" aria-label="הדמיה של מסך הבית">
+    <div class="row">
+      <div>
+        <div class="w small" role="img" aria-label="ווידג'ט קטן: דולר 3.62 שקלים, עלייה של 0.8 אחוז">
+          <div class="top"><span>USD / ILS</span><span class="flag">דוגמה</span></div>
+          <div class="big">₪3.62</div>
+          <div class="chg">▲ 0.8% מאתמול</div>
+          <svg viewBox="0 0 120 26" preserveAspectRatio="none" style="height:26px;margin-top:10px" aria-hidden="true">
+            <polyline fill="none" stroke="#6aa9ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="2,20 22,16 42,18 62,11 82,13 102,7 118,4"/>
+            <circle cx="118" cy="4" r="3.2" fill="#6aa9ff"/>
+          </svg>
+          <div class="foot">עודכן 14:05</div>
+        </div>
+        <div class="cap">קטן</div>
+      </div>
+
+      <div>
+        <div class="w medium" role="img" aria-label="ווידג'ט בינוני: דולר 3.62 שקלים עם גרף של שבעה ימים">
+          <div style="display:flex;flex-direction:column">
+            <div class="top"><span>USD / ILS</span><span class="flag">דוגמה</span></div>
+            <div class="big">₪3.62</div>
+            <div class="chg">▲ 0.8% מאתמול</div>
+            <div class="foot">עודכן 14:05</div>
+          </div>
+          <div class="chart">
+            <div class="hl"><span>גבוה 3.64</span><span>7 ימים</span></div>
+            <svg viewBox="0 0 140 70" preserveAspectRatio="none" style="height:70px" aria-hidden="true">
+              <line x1="0" y1="18" x2="140" y2="18" stroke="rgba(255,255,255,.12)"/><line x1="0" y1="52" x2="140" y2="52" stroke="rgba(255,255,255,.12)"/>
+              <polygon fill="rgba(106,169,255,.18)" points="4,56 26,46 48,50 70,32 92,36 114,18 136,10 136,70 4,70"/>
+              <polyline fill="none" stroke="#6aa9ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="4,56 26,46 48,50 70,32 92,36 114,18 136,10"/>
+              <circle cx="136" cy="10" r="3.4" fill="#6aa9ff"/>
+            </svg>
+            <div class="days"><span>א׳</span><span>ב׳</span><span>ג׳</span><span>ד׳</span><span>ה׳</span><span>ו׳</span><span>היום</span></div>
+          </div>
+        </div>
+        <div class="cap">בינוני</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>מה להחליט</h2>
+    <ul>
+      <li>הצבע בחלק התחתון (ירוק לעלייה, אדום לירידה) נקבע לפי השינוי מאתמול.</li>
+      <li>שעת העדכון בפינה מראה מתי השער נטען, כי אין שער חי ברגע ממש בשירותים חינמיים.</li>
+      <li>אפשר להוסיף עוד מטבע, למשל יורו, או להשאיר דולר בלבד.</li>
+      <li>זו הדמיה בלבד ולא ווידג'ט אמיתי. ווידג'ט אמיתי לאייפון נבנה בנפרד, ושער אמיתי דורש מקור נתונים מאושר.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
