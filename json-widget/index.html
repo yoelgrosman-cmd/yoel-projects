@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ווידג'ט JSON חי</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --text:#e8eaf0; --mute:#8a92a6; --acc:#4f8cff; --ok:#3ecf8e; --err:#ff5d5d; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f3f5f9; --card:#fff; --line:#dfe3ec; --text:#171a21; --mute:#667085; --acc:#2563eb; --ok:#12a150; --err:#d92d20; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); padding:16px; }
+  .widget { max-width:720px; margin:0 auto; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  header { display:flex; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:15px; margin:0; flex:1; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--mute); }
+  .dot.ok { background:var(--ok); } .dot.err { background:var(--err); } .dot.load { background:var(--acc); animation:p 1s infinite; }
+  @keyframes p { 50% { opacity:.25; } }
+  button { font:inherit; color:var(--text); background:transparent; border:1px solid var(--line); border-radius:8px; padding:5px 11px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  .cfg { display:none; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .cfg.open { display:flex; }
+  .cfg input, .cfg select { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:6px 9px; }
+  .cfg input[type=url] { flex:1 1 100%; direction:ltr; text-align:left; }
+  .body { padding:14px; max-height:70vh; overflow:auto; }
+  .kv { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; }
+  .kv dt { color:var(--mute); } .kv dd { margin:0; word-break:break-word; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:start; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--mute); font-weight:600; position:sticky; top:0; background:var(--card); }
+  td { word-break:break-word; }
+  .num { font-variant-numeric:tabular-nums; }
+  .msg { color:var(--mute); padding:8px 0; } .msg.err { color:var(--err); }
+  .msg small { display:block; margin-top:6px; color:var(--mute); }
+  footer { padding:8px 14px; border-top:1px solid var(--line); color:var(--mute); font-size:12px; display:flex; justify-content:space-between; gap:8px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; }
+</style>
+</head>
+<body>
+<div class="widget" id="w">
+  <header>
+    <span class="dot" id="dot" aria-hidden="true"></span>
+    <h1 id="title">נתונים חיים</h1>
+    <button id="refresh" type="button">רענן</button>
+    <button id="gear" type="button" aria-expanded="false" aria-controls="cfg">הגדרות</button>
+  </header>
+  <form class="cfg" id="cfg">
+    <input type="url" id="url" placeholder="https://example.com/data.json" aria-label="כתובת JSON" required>
+    <label>רענון כל <select id="every" aria-label="תדירות רענון">
+      <option value="0">ידני</option><option value="10">10 שניות</option><option value="30">30 שניות</option>
+      <option value="60">דקה</option><option value="300">5 דקות</option></select></label>
+    <label>נתיב לנתונים <input type="text" id="path" placeholder="למשל data.items" class="ltr" size="14"></label>
+    <button type="submit">שמור והצג</button>
+  </form>
+  <div class="body" id="out" aria-live="polite"><div class="msg">פתחו הגדרות והזינו כתובת JSON.</div></div>
+  <footer><span id="upd">—</span><span class="ltr" id="host"></span></footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const KEY = 'json-widget-cfg';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+
+  // סדר עדיפויות: פרמטרים בכתובת ← הגדרות שמורות ← ברירת מחדל
+  const cfg = {
+    url:   qs.get('url')   ?? saved.url   ?? '',
+    every: qs.get('every') ?? saved.every ?? '60',
+    path:  qs.get('path')  ?? saved.path  ?? '',
+    title: qs.get('title') ?? saved.title ?? 'נתונים חיים',
+  };
+  $('title').textContent = cfg.title;
+  $('url').value = cfg.url; $('every').value = cfg.every; $('path').value = cfg.path;
+  if (qs.get('compact') === '1') $('gear').style.display = 'none';
+
+  let timer = null, ctrl = null;
+
+  function setState(cls) { $('dot').className = 'dot ' + cls; }
+  function fmt(v) {
+    if (v === null || v === undefined) return '—';
+    if (typeof v === 'number') return v.toLocaleString('he-IL');
+    if (typeof v === 'boolean') return v ? 'כן' : 'לא';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+  function cell(td, v) {
+    td.textContent = fmt(v);
+    if (typeof v === 'number') td.className = 'num';
+  }
+  function pick(data, path) {
+    if (!path) return data;
+    return path.split('.').filter(Boolean).reduce((o, k) => (o == null ? o : o[k]), data);
+  }
+
+  function render(data) {
+    const out = $('out'); out.replaceChildren();
+    if (Array.isArray(data) && data.length && data.every(r => r && typeof r === 'object' && !Array.isArray(r))) {
+      const cols = [...new Set(data.slice(0, 50).flatMap(r => Object.keys(r)))].slice(0, 8);
+      const t = document.createElement('table');
+      const hr = t.createTHead().insertRow();
+      cols.forEach(c => { const th = document.createElement('th'); th.scope = 'col'; th.textContent = c; hr.append(th); });
+      const tb = t.createTBody();
+      data.slice(0, 200).forEach(r => { const tr = tb.insertRow(); cols.forEach(c => cell(tr.insertCell(), r[c])); });
+      out.append(t);
+      if (data.length > 200) out.append(Object.assign(document.createElement('div'), { className:'msg', textContent:`מוצגות 200 שורות מתוך ${data.length}` }));
+    } else if (Array.isArray(data)) {
+      const t = document.createElement('table'); const tb = t.createTBody();
+      data.slice(0, 200).forEach((v, i) => { const tr = tb.insertRow(); cell(tr.insertCell(), i + 1); cell(tr.insertCell(), v); });
+      out.append(t);
+    } else if (data && typeof data === 'object') {
+      const dl = document.createElement('dl'); dl.className = 'kv';
+      Object.entries(data).forEach(([k, v]) => {
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = fmt(v);
+        if (typeof v === 'number') dd.className = 'num';
+        dl.append(dt, dd);
+      });
+      out.append(dl);
+    } else {
+      out.append(Object.assign(document.createElement('div'), { textContent: fmt(data) }));
+    }
+  }
+
+  function showError(e) {
+    setState('err');
+    const out = $('out'); out.replaceChildren();
+    const m = document.createElement('div'); m.className = 'msg err';
+    const isNet = e instanceof TypeError;
+    m.textContent = isNet ? 'לא ניתן להתחבר לכתובת.' : e.message;
+    if (isNet) {
+      const s = document.createElement('small');
+      s.textContent = 'סיבות נפוצות: השרת לא מאפשר CORS (חסרה כותרת Access-Control-Allow-Origin), הכתובת שגויה, או שהדף נפתח בסביבה שחוסמת בקשות לאתרים חיצוניים.';
+      m.append(s);
+    }
+    out.append(m);
+  }
+
+  async function load() {
+    clearTimeout(timer);
+    if (!cfg.url) { setState(''); return; }
+    let u;
+    try { u = new URL(cfg.url); if (!/^https?:$/.test(u.protocol)) throw 0; }
+    catch { showError(new Error('כתובת לא תקינה (נדרש http או https).')); return; }
+    $('host').textContent = u.host;
+    ctrl?.abort(); ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 15000);
+    setState('load');
+    try {
+      const res = await fetch(u, { signal: ctrl.signal, cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`השרת החזיר שגיאה ${res.status}`);
+      let json;
+      try { json = await res.json(); } catch { throw new Error('התגובה אינה JSON תקין.'); }
+      const data = pick(json, cfg.path);
+      if (data === undefined) throw new Error(`הנתיב "${cfg.path}" לא נמצא בתגובה.`);
+      render(data);
+      setState('ok');
+      $('upd').textContent = 'עודכן ' + new Date().toLocaleTimeString('he-IL');
+    } catch (e) {
+      if (e.name === 'AbortError') e = new Error('הבקשה נחתכה (זמן המתנה ארוך מדי).');
+      showError(e);
+    } finally {
+      clearTimeout(to);
+      const s = Number(cfg.every);
+      if (s > 0) timer = setTimeout(load, s * 1000);
+    }
+  }
+
+  $('refresh').onclick = load;
+  $('gear').onclick = () => {
+    const open = $('cfg').classList.toggle('open');
+    $('gear').setAttribute('aria-expanded', open);
+  };
+  $('cfg').onsubmit = e => {
+    e.preventDefault();
+    Object.assign(cfg, { url:$('url').value.trim(), every:$('every').value, path:$('path').value.trim() });
+    try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {}
+    load();
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.url) load(); });
+
+  if (!cfg.url) $('cfg').classList.add('open');
+  load();
+})();
+</script>
+</body>
+</html>
