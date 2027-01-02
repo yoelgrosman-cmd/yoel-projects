@@ -35,6 +35,13 @@ const FX = {
   ring: () => [660, 880, 1320].forEach((f, i) => tone(f, 0.18, { vol: 0.14, delay: i * 0.07 })),
   ouch: () => tone(300, 0.35, { type: 'triangle', vol: 0.2, to: 110 }),
   boing: () => tone(140, 0.3, { vol: 0.2, to: 520 }),
+  lock: () => [1200, 1200, 1600].forEach((f, i) => tone(f, 0.09, { type: 'square', vol: 0.06, delay: i * 0.1 })),
+  warn: () => tone(1500, 0.12, { type: 'square', vol: 0.07, to: 1100 }),
+  flare: () => tone(700, 0.3, { type: 'sawtooth', vol: 0.06, to: 150 }),
+  flak: () => tone(110, 0.25, { type: 'square', vol: 0.07, to: 30 }),
+  gear: () => tone(220, 0.4, { type: 'sawtooth', vol: 0.06, to: 110 }),
+  launch: () => { tone(80, 1.8, { type: 'sawtooth', vol: 0.2, to: 500 }); tone(200, 1.5, { type: 'square', vol: 0.05, to: 60 }); },
+  trap: () => { tone(900, 0.5, { type: 'sawtooth', vol: 0.14, to: 60 }); tone(70, 0.5, { vol: 0.3, to: 30, delay: 0.1 }); },
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.22, { type: 'triangle', vol: 0.16, delay: i * 0.13 })),
   lose: () => [440, 370, 294].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.14, delay: i * 0.18 })),
 };
@@ -60,7 +67,7 @@ export function setEngine(level) {
   engine.g.gain.setTargetAtTime(opts.sound && level ? 0.05 + level * 0.02 : 0, ctx.currentTime, 0.1);
 }
 
-const TUNE = [523, 0, 659, 0, 784, 659, 880, 0, 698, 0, 587, 0, 659, 523, 587, 0];
+const TUNE = [294, 0, 294, 440, 392, 0, 349, 392, 440, 0, 587, 0, 523, 440, 392, 0];
 export function startMusic() {
   clearInterval(musicTimer);
   let i = 0;
@@ -68,7 +75,7 @@ export function startMusic() {
     if (!ctx || !opts.music || document.hidden) return;
     const f = TUNE[i % TUNE.length];
     if (f) tone(f, 0.24, { type: 'triangle', vol: 0.035 });
-    if (i % 4 === 0) tone([131, 175, 147, 196][(i / 4) % 4], 0.5, { vol: 0.06 });
+    if (i % 4 === 0) tone([73, 98, 87, 110][(i / 4) % 4], 0.5, { vol: 0.06 });
     i++;
   }, 230);
 }

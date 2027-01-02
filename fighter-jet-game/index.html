@@ -4,43 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>טייסי הענן</title>
-<meta name="claude:search" content="טייסי הענן: משחק טיסה במטוס קרב לילדים, בטלפון או בטאבלט. טסים דרך טבעות, מפוצצים בלונים ועוצרים רובוטים מצוירים. Cloud Pilots, a kids' jet flight game with touch controls.">
+<meta name="claude:search" content="טייסי הענן: משחק סימולטור טיסה של מטוס קרב מנושאת מטוסים, בטלפון או בטאבלט. שיגור ונחיתה על הנושאת, קרבות אוויר, תקיפת ספינות ומבט קוקפיט. Cloud Pilots, a navy carrier jet flight game.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <canvas id="view"></canvas>
 
+<canvas id="overlay"></canvas>
+
 <div id="hud" hidden>
   <div id="top">
-    <button id="pauseBtn" class="round small" aria-label="עצירה">❚❚</button>
-    <div id="objective"><div id="objText"></div><div id="bossBar" hidden><i></i></div></div>
-    <div id="hearts" aria-label="לבבות"></div>
+    <div class="tools">
+      <button id="pauseBtn" class="round small" aria-label="עצירה">❚❚</button>
+      <button id="viewBtn" class="round small" aria-label="מבט טייס">👁️</button>
+    </div>
+    <div id="objective"><div id="objText"></div></div>
+    <div id="hp" aria-label="מצב המטוס"><i id="hpFill"></i></div>
   </div>
-  <canvas id="radar" width="200" height="200" aria-label="מכ״ם"></canvas>
-  <div id="gauges"><span>🚀 <b id="spd">0</b></span><span>⛰️ <b id="alt">0</b></span></div>
-  <div id="crosshair"></div>
-  <div id="arrow" hidden>➤</div>
   <div id="toast" aria-live="polite"></div>
+  <button id="launchBtn">🛫 שיגור</button>
   <div id="stick"><div id="knob"></div></div>
-  <div id="buttons">
-    <button id="missileBtn" class="round">🚀<small>טיל</small><i></i></button>
-    <button id="turboBtn" class="round">⚡<small>טורבו</small></button>
-    <button id="fireBtn" class="round big">🔥<small>ירי</small></button>
+  <div id="right">
+    <div id="throttle" aria-label="מצערת"><div class="lever"></div><span>כוח</span></div>
+    <div id="buttons">
+      <button id="missileBtn" class="round">🚀<small>טיל <b>0</b></small></button>
+      <button id="flareBtn" class="round">✨<small>נורים <b>0</b></small></button>
+      <button id="gearBtn" class="round">⚓<small>נחיתה</small></button>
+      <button id="fireBtn" class="round big">🔥<small>תותח</small></button>
+    </div>
   </div>
 </div>
 
 <main id="menus">
   <section id="home" class="screen">
-    <h1>✈️ טייסי הענן</h1>
-    <p class="sub">מוכנים להמראה, טייסים?</p>
+    <p class="badge">★ טייסת 51 · חיל האוויר של הצי ★</p>
+    <h1>טייסי הענן</h1>
     <div class="col">
-      <button class="btn primary" data-go="missions">▶ משימות</button>
-      <button class="btn" id="freeBtn">🌤️ טיסה חופשית</button>
+      <button class="btn primary" data-go="missions">⚓ קריירה: 12 משימות</button>
       <div class="row">
-        <button class="btn" data-go="hangar">🎨 המוסך</button>
-        <button class="btn" data-go="help">❓ איך משחקים</button>
+        <button class="btn" data-mode="dogfight">⚔️ קרב אוויר</button>
+        <button class="btn" data-mode="shipstrike">🚢 ציד ספינות</button>
+        <button class="btn" data-mode="free">🌤️ חופשי</button>
+      </div>
+      <div class="row">
+        <button class="btn" data-go="hangar">🎨 צבע מטוס</button>
+        <button class="btn" data-go="help">❓ הדרכה</button>
         <button class="btn" data-go="settings">⚙️ הגדרות</button>
       </div>
+    </div>
+    <div class="row levels" role="group" aria-label="רמת קושי">
+      <button class="btn" data-level="cadet">צוער (קל)</button>
+      <button class="btn" data-level="pilot">טייס</button>
+      <button class="btn" data-level="ace">אס (קשה)</button>
     </div>
     <p id="totalStars" class="sub"></p>
   </section>
@@ -56,30 +71,41 @@
       <div id="briefIcon" class="huge"></div>
       <h2 id="briefTitle"></h2>
       <p id="briefText"></p>
-      <button class="btn primary" id="startBtn">🛫 להמריא!</button>
-      <button class="btn" data-go="missions">↩ חזרה</button>
+      <button class="btn primary" id="startBtn">🛫 לצאת למשימה</button>
+      <button class="btn" data-go="hangar">🎨 צבע מטוס</button>
+      <button class="btn" data-go="home">↩ חזרה</button>
     </div>
   </section>
 
-  <section id="hangar" class="screen" hidden>
-    <h2>המוסך</h2>
-    <p class="sub">צוברים כוכבים ופותחים צבעים חדשים</p>
+  <section id="hangar" class="screen hangar" hidden>
+    <h2>בחרו צבע למטוס</h2>
     <div id="colorList" class="cards"></div>
-    <button class="btn" data-go="home">↩ חזרה</button>
+    <div class="pickers">
+      <label>צבע גוף <input type="color" id="bodyColor"></label>
+      <label>צבע פסים <input type="color" id="trimColor"></label>
+    </div>
+    <button class="btn primary" id="hangarDone">✔ מוכן</button>
   </section>
 
   <section id="help" class="screen" hidden>
     <div class="panel">
-      <h2>איך משחקים?</h2>
+      <h2>תדריך טייסים</h2>
       <ul>
-        <li>🕹️ <b>ג׳ויסטיק</b> (צד שמאל): ימינה ושמאלה לפנות, למעלה לטפס, למטה לרדת.</li>
-        <li>🔥 <b>ירי</b>: להחזיק לחוץ. הכוונת עוזרת לפגוע.</li>
-        <li>🚀 <b>טיל</b>: רודף לבד אחרי המטרה.</li>
-        <li>⚡ <b>טורבו</b>: טסים מהר יותר.</li>
-        <li>➤ <b>החץ הצהוב</b> מראה איפה המטרה.</li>
-        <li>💚 אי אפשר להתרסק! ליד הקרקע המטוס קופץ בחזרה.</li>
+        <li>🕹️ <b>ג׳ויסטיק</b>: פנייה, טיפוס וצלילה.</li>
+        <li>🎚️ <b>כוח</b>: למעלה מהר יותר. עד הסוף = מבער אחורי.</li>
+        <li>🛫 <b>שיגור</b>: הקטפולטה זורקת אתכם מהנושאת.</li>
+        <li>🚀 <b>טיל</b>: החזיקו מטרה בכוונת עד "נעול!" ואז שגרו.</li>
+        <li>🔥 <b>תותח</b>: לטווח קצר.</li>
+        <li>✨ <b>נורים</b>: מטעים טיל שרודף אחריכם. פנו בחדות!</li>
+        <li>👁️ <b>מבט טייס</b>: מעבר לקוקפיט וחזרה.</li>
       </ul>
-      <p class="sub">כדאי להחזיק את הטלפון לרוחב 📱↔️</p>
+      <h2>איך נוחתים?</h2>
+      <ul>
+        <li>1. לחצו ⚓ (גלגלים ווו). אי אפשר לירות כשהם למטה.</li>
+        <li>2. טוסו לחץ הצהוב עד שמופיעים אורות הנחיתה.</li>
+        <li>3. כדור כתום בגובה האורות הירוקים = גובה נכון.</li>
+        <li>4. שמרו "מהירות טובה" וגעו בסיפון ליד הכבלים.</li>
+      </ul>
       <button class="btn primary" data-go="home">הבנתי!</button>
     </div>
   </section>
@@ -89,7 +115,7 @@
       <h2>הגדרות</h2>
       <button class="btn toggle" data-opt="sound">🔊 צלילים</button>
       <button class="btn toggle" data-opt="music">🎵 מוזיקה</button>
-      <button class="btn toggle" data-opt="autofire">🎯 ירי אוטומטי</button>
+      <button class="btn toggle" data-opt="autofire">🎯 תותח אוטומטי (ברמת צוער)</button>
       <button class="btn toggle" data-opt="invert">🔃 להפוך למעלה/למטה</button>
       <button class="btn" id="resetBtn">🗑️ להתחיל מחדש</button>
       <button class="btn primary" data-go="home">↩ חזרה</button>
@@ -113,7 +139,8 @@
       <div id="resStars" class="huge"></div>
       <p id="resText"></p>
       <button class="btn primary" id="nextBtn">המשימה הבאה ◀</button>
-      <button class="btn" id="againBtn">🔄 שוב</button>
+      <button class="btn primary" id="continueBtn">⏩ להמשיך מהשלב האחרון</button>
+      <button class="btn" id="againBtn">🔄 מההתחלה</button>
       <button class="btn" id="menuBtn">🏠 לתפריט</button>
     </div>
   </section>
