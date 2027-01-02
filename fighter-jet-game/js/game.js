@@ -14,7 +14,7 @@ const damp = THREE.MathUtils.damp;
 const SPEED = 62;
 const TURBO = 125;
 const MAX_HEARTS = 5;
-const BOSS_HP = 150;
+const BOSS_HP = 110;
 const RADIUS = { rings: 24, balloons: 11, stars: 18, robots: 11, boss: 38 };
 
 export function createGame(scene, camera, world, settings, onEnd) {
@@ -241,12 +241,12 @@ export function createGame(scene, camera, world, settings, onEnd) {
         if (dist < RADIUS[type === 'free' ? 'balloons' : type]) damage(t, t.hp);
       } else {
         if (dist < RADIUS[type]) {
-          hurt();
+          if (type !== 'boss') hurt(); // the giant ship only pushes you away
           s.pos.addScaledVector(s.pos.clone().sub(p).normalize(), RADIUS[type] - dist);
         }
         t.cool -= dt;
         if (t.cool <= 0 && dist < 480 && !s.ending) {
-          t.cool = (type === 'boss' ? 1.4 : 3.8) + Math.random() * 1.5;
+          t.cool = (type === 'boss' ? 3 : 3.8) + Math.random() * 1.5;
           const mesh = new THREE.Mesh(bubbleGeo, bubbleMat);
           mesh.position.copy(p);
           root.add(mesh);
